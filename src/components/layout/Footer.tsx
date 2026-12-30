@@ -1,4 +1,4 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { business } from "@/config/business";
 import { Brand } from "./Brand";
 
@@ -21,7 +21,11 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} Venky Traders</p>
-          <p>{business.location}</p>
+          <a className="footer-location" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
+            {business.location}
+            <ArrowUpRight size={15} aria-hidden="true" />
+            <span className="sr-only"> Open in Google Maps (opens in a new tab)</span>
+          </a>
         </div>
       </div>
     </footer>

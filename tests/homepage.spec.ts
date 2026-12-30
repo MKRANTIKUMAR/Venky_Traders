@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const mapsUrl = "https://maps.app.goo.gl/ysGvsWUcWNadAKty8";
+
 test("layouts fit every requested viewport", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -88,6 +90,8 @@ test("content and pending details are present", async ({ page }) => {
   const schema = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(schema["@type"]).toBe("Store");
   expect(schema.address.addressLocality).toBe("Kumelsingha, Bargarh");
+  expect(schema.hasMap).toBe(mapsUrl);
+  expect(schema.geo).toEqual({ "@type": "GeoCoordinates", latitude: 21.3877597, longitude: 83.8531212 });
   expect(schema.telephone).toBeUndefined();
   await expect(page.locator("#story")).toContainText("agricultural supplies to everyone, wherever you’re from");
   await expect(page.locator("#story")).not.toContainText("farmers in Kumelsingha");
@@ -101,7 +105,7 @@ test("content and pending details are present", async ({ page }) => {
     await expect(page.getByRole("heading", { name: title })).toBeAttached();
   }
   await expect(page.locator("#contact")).toContainText("Kumelsingha, Bargarh, Odisha, India.");
-  for (const label of ["Phone", "WhatsApp", "Business hours", "Exact map location"]) {
+  for (const label of ["Phone", "WhatsApp", "Business hours"]) {
     await expect(page.locator(".contact-detail").filter({ hasText: label })).toContainText("Coming soon");
   }
 });
@@ -186,7 +190,7 @@ test("stage browser, store links and footer navigate on a phone", async ({ page 
     ".scroll-link",
     ".panorama a",
     ".collection-empty a",
-    "footer a",
+    'footer a[href^="#"]',
     ".site-header .wordmark",
   ]) {
     for (const link of await page.locator(target).all()) {
@@ -197,11 +201,28 @@ test("stage browser, store links and footer navigate on a phone", async ({ page 
   }
 });
 
-test("contact keeps unverified details clearly marked", async ({ page }) => {
+test("the contact button and footer open the shop pin on mobile and desktop", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // Exercise the new tabs without relying on Google during the test run.
+  await context.route(mapsUrl, (route) => route.fulfill({ contentType: "text/plain", body: "Map" }));
   await page.goto("/#contact");
   await expect(page.locator("#contact")).toContainText("Kumelsingha, Bargarh, Odisha, India.");
   await expect(page.locator("#contact")).not.toContainText("Prepare an enquiry");
   await expect(page.locator("#contact")).not.toContainText("Copy enquiry");
-  await expect(page.locator("#contact .contact-detail")).toHaveCount(4);
+  await expect(page.locator("#contact .contact-detail")).toHaveCount(3);
+  await expect(page.locator("#contact")).not.toContainText("Exact map location");
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const section of ["#contact", "footer"]) {
+      const link = page.locator(section).getByRole("link", { name: /Open in Google Maps/ });
+      await expect(link).toHaveAttribute("href", mapsUrl);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      const opened = context.waitForEvent("page");
+      await link.click();
+      const map = await opened;
+      await expect(map).toHaveURL(mapsUrl);
+      await map.close();
+    }
+  }
 });
