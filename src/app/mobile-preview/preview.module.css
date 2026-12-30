@@ -1,0 +1,67 @@
+.page {
+  min-height: 100dvh;
+  padding: 16px clamp(8px, 3vw, 38px) 32px;
+  background: #081f17;
+  color: var(--ivory);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 1100px;
+  margin: 0 auto 20px;
+  border-bottom: 1px solid #fff4;
+  padding: 0 0 17px;
+}
+.toolbar h1 {
+  font: 500 30px/1.05 var(--serif);
+}
+.toolbar p,
+.controls {
+  font-size: 13px;
+  color: #e8d4a2;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.controls label {
+  margin: 0;
+}
+.controls select,
+.controls a {
+  width: auto;
+  font-size: 14px;
+  margin: 0;
+  border: 1px solid #c5ad76;
+  border-radius: 3px;
+  padding: 10px 12px;
+  background: #f5f2e8;
+  color: #123528;
+}
+.controls a {
+  background: transparent;
+  color: var(--ivory);
+}
+.device {
+  max-width: 100%;
+  padding: 7px;
+  margin: 0 auto;
+  border: 1px solid #a4926c;
+  border-radius: 26px;
+  background: #13281c;
+  box-shadow: 0 16px 40px #0004;
+}
+.screen {
+  display: block;
+  width: 100%;
+  height: min(844px, calc(100dvh - 142px));
+  min-height: 568px;
+  border: 0;
+  border-radius: 19px;
+  background: var(--deep);
+}
